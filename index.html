@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bingo Card Generator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-top: 0;
+        }
+
+        .bingo-card {
+            display: grid;
+            grid-template-columns: repeat(4, 110px);
+            gap: 8px;
+            margin: 20px 0;
+        }
+
+        .bingo-cell {
+            width: 110px;
+            height: 110px;
+            border: 2px solid #333;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 8px;
+            font-size: 13px;
+            background: #fff;
+            transition: background-color 0.3s;
+            overflow: hidden;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            box-sizing: border-box;
+        }
+
+        .bingo-cell:hover {
+            background-color: #f0f0f0;
+            cursor: pointer;
+        }
+
+        .bingo-cell.marked {
+            background-color: #d4edda;
+            position: relative;
+        }
+
+        .bingo-cell.marked::after {
+            content: '✓';
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            font-size: 20px;
+            color: #28a745;
+            font-weight: bold;
+        }
+
+        .bingo-cell.wildcard {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: bold;
+            font-size: 20px;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 12px 30px;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-weight: bold;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .regenerate-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .print-btn {
+            background: #4CAF50;
+            color: white;
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+            
+            .buttons {
+                display: none;
+            }
+
+            .container {
+                box-shadow: none;
+            }
+
+            .bingo-cell {
+                break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎲 Dobre Rzuty Bingo 🎲</h1>
+        <div id="bingoCard" class="bingo-card"></div>
+        <div class="buttons">
+            <button class="regenerate-btn" onclick="generateCard()">🔄 Odśwież</button>
+            <button class="print-btn" onclick="window.print()">🖨️ Drukuj</button>
+        </div>
+    </div>
+
+    <script>
+        const phrases = [
+            "Złota zasada",
+            "HP-ki",
+            "Tury",
+            "Immersja",
+            "Czym są OSR-y",
+            "Ciasny dizajn",
+            "To tylko preferencja",
+            "Sprawczość graczy",
+            "Trad niedobry",
+            "PbtA niedobre",
+            "Skill issue",
+            "Dobry MG ogarnie",
+            "ACKS",
+            "Jay Dragon o tym pisze",
+            "Plaszówkowość",
+            "Idźcie na KiF",
+            "Próba deeskalacji",
+            "Argumentum ad Baniakum",
+            "Wybrzmiewanie w fikcji",
+            "Mecenas ogłasza krucjatę",
+            "Kultury grania",
+            "Taktyczna nieskończoność",
+            "Pętla gry",
+            "Forge i GNS",
+            "Do spania",
+            "Fiction first",
+            "Pokój scenarzystów",
+            "Spór o definicje",
+            "Diegeza",
+            "Zła analogia"
+        ];
+
+        function shuffleArray(array) {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+
+        function generateCard() {
+            const card = document.getElementById('bingoCard');
+            card.innerHTML = '';
+            
+            const shuffled = shuffleArray(phrases);
+            const selected = shuffled.slice(0, 16); // Get 16 phrases for 4x4 grid
+            
+            for (let i = 0; i < 16; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'bingo-cell';
+                cell.textContent = selected[i];
+                cell.onclick = function() {
+                    this.classList.toggle('marked');
+                };
+                card.appendChild(cell);
+            }
+        }
+
+        // Generate initial card on page load
+        generateCard();
+    </script>
+</body>
+</html>
